@@ -52,7 +52,8 @@ fun QueueWiseNavGraph() {
         ) { backStackEntry ->
             val service = QueueService.fromId(backStackEntry.arguments?.getString("serviceId"))
             StudentTokenScreen(
-                service = service,
+                initialService = service,
+                onServiceChanged = { updated -> selectedServiceId = updated.id },
                 onBack = { navController.popBackStack() }
             )
         }

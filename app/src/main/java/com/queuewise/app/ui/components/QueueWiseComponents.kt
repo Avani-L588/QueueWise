@@ -29,6 +29,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.queuewise.app.model.QueueService
+import com.queuewise.app.model.TokenStatus
+import com.queuewise.app.ui.theme.StatusCompletedBg
+import com.queuewise.app.ui.theme.StatusCompletedFg
+import com.queuewise.app.ui.theme.StatusServingBg
+import com.queuewise.app.ui.theme.StatusServingFg
+import com.queuewise.app.ui.theme.StatusWaitingBg
+import com.queuewise.app.ui.theme.StatusWaitingFg
 
 /**
  * Small, clear badge indicating that QueueWise runs offline on a single device.
@@ -220,3 +227,32 @@ fun RoleEntryCard(
         }
     }
 }
+
+/**
+ * Color-coded status pill for WAITING, NOW SERVING, and COMPLETED tokens.
+ */
+@Composable
+fun TokenStatusBadge(
+    status: TokenStatus,
+    modifier: Modifier = Modifier
+) {
+    val (bgColor, fgColor) = when (status) {
+        TokenStatus.WAITING -> StatusWaitingBg to StatusWaitingFg
+        TokenStatus.NOW_SERVING -> StatusServingBg to StatusServingFg
+        TokenStatus.COMPLETED -> StatusCompletedBg to StatusCompletedFg
+    }
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(50),
+        color = bgColor
+    ) {
+        Text(
+            text = status.label,
+            style = MaterialTheme.typography.labelLarge,
+            color = fgColor,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+        )
+    }
+}
+
