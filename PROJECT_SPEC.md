@@ -30,7 +30,7 @@ College students frequently wait in physical lines at the **Canteen**, **Laborat
 - **Language:** Kotlin (`2.2.10` via AGP `9.1.0` built-in Kotlin)
 - **UI:** Jetpack Compose + Material 3 (Compose BOM `2026.03.01`)
 - **Navigation:** Navigation Compose (`2.9.0`)
-- **Local Database (Planned Milestone 4):** Room + KSP
+- **Local Database:** Room (`2.7.1`) + KSP (`2.3.6`)
 - **Async & State:** Kotlin Coroutines + `StateFlow`
 - **Build System:** Gradle `9.3.1` / Android Gradle Plugin `9.1.0`, `compileSdk = 36`, `minSdk = 24`, `targetSdk = 36`
 
@@ -43,10 +43,10 @@ Beginner-friendly MVVM:
 2. **Student Token Screen (`StudentTokenScreen.kt`):** Selected service, Generate Token button, large token number, Currently Serving number, dynamic Waiting Position, and token status.
 3. **Staff Queue Management (`StaffQueueScreen.kt`):** Selected service, Currently Serving token, next waiting token, waiting queue list, Call Next & Complete Token actions, and empty queue state.
 
-## 8. Database Design (Planned Milestone 4)
-- `ServiceEntity`: `serviceId`, `serviceName`, `isActive`
-- `QueueSessionEntity`: `sessionId`, `serviceId`, `currentServingToken`, `nextTokenNumber`, `sessionStatus`
-- `QueueTokenEntity`: `tokenId`, `serviceId`, `tokenNumber`, `status`, `createdAt`
+## 8. Database Design (Implemented in Milestone 4)
+- `ServiceEntity` (`services`): `serviceId`, `serviceName`, `isActive`
+- `QueueSessionEntity` (`queue_sessions`): `sessionId`, `serviceId`, `currentServingToken`, `nextTokenNumber`, `sessionStatus`
+- `QueueTokenEntity` (`queue_tokens`): `tokenId`, `serviceId`, `tokenNumber`, `status`, `createdAt`
 
 ## 9. Queue Rules
 1. Every service maintains an independent queue.
@@ -63,9 +63,9 @@ Beginner-friendly MVVM:
 - **Milestone 1 — Project Foundation:** Scaffolded Gradle/Android project (`com.queuewise.app`), created Material 3 blue/teal light theme, reusable UI components, `HomeScreen`, initial `StudentTokenScreen` & `StaffQueueScreen` destinations, and `QueueWiseNavGraph`.
 - **Milestone 2 — Student Workflow:** Implemented `QueueModels.kt` (`TokenStatus`, `QueueToken`, `QueueSession`, `QueueCalculator`), `QueueRepository.kt` (`InMemoryQueueRepository`), `StudentViewModel.kt`, and full `StudentTokenScreen.kt` (service selector chips, sequential token generation, large token card, currently serving display, dynamic non-negative waiting position, status badge, token switch strip, and empty queue state).
 - **Milestone 3 — Staff Workflow:** Added `callNext` and `completeCurrentToken` with empty-queue and forward-transition guards in `QueueRepository.kt`, implemented `StaffViewModel.kt`, refactored shared `ServiceSelectorRow` into `QueueWiseComponents.kt`, built `StaffQueueScreen.kt`, and connected `QueueWiseNavGraph.kt`.
+- **Milestone 4 — Local Database:** Configured Room (`2.7.1`) + KSP (`2.3.6`), created `QueueEntities.kt`, `QueueDao.kt`, `QueueWiseDatabase.kt`, `RoomQueueRepository.kt`, and `QueueWiseApplication.kt`, and wired `QueueRepositoryProvider.initialize(this)` at startup so queues persist locally across restarts.
 
 ## 11. Pending Tasks
-- **Milestone 4:** Room Database entities, DAOs, repository, and ViewModel persistence wiring.
 - **Milestone 5:** Student/Staff workflow integration and edge-case validation.
 - **Milestone 6:** Functional testing, UI polish, and `TESTING.md` / `BUG_LOG.md`.
 - **Milestone 7:** `README.md`, `AI_USAGE.md`, demo script, and Viva Q&A.

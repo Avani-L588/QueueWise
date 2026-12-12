@@ -1,5 +1,7 @@
 package com.queuewise.app.data
 
+import android.content.Context
+import com.queuewise.app.data.local.QueueWiseDatabase
 import com.queuewise.app.model.QueueService
 import com.queuewise.app.model.QueueSession
 import com.queuewise.app.model.QueueToken
@@ -191,7 +193,25 @@ class InMemoryQueueRepository : QueueRepository {
 
 /**
  * Provides a single shared repository instance across screens in Local Demo Mode.
+ * Initialized with RoomQueueRepository at app startup; falls back to InMemoryQueueRepository
+ * in standalone JVM unit tests.
  */
 object QueueRepositoryProvider {
-    val instance: QueueRepository by lazy { InMemoryQueueRepository() }
+    @Volatile
+    private var repository: QueueRepository? = null
+
+    val instance: QueueRepository
+        get() = repository ?: synchronized(this) {
+            repository ?: InMemoryQueueRepository().also { repository = it }
+        }
+
+    fun initialize(context: Context) {
+        if (repository is RoomQueueRepository) return
+        synchronized(this) {
+            if (repository !is RoomQueueRepository) {
+                val database = QueueWiseDatabase.getInstance(context)
+                repository = RoomQueueRepository(database)
+            }
+        }
+    }
 }
