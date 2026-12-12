@@ -24,14 +24,18 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.queuewise.app.model.QueueService
 import com.queuewise.app.ui.components.LocalDemoModeBadge
 import com.queuewise.app.ui.components.RoleEntryCard
 import com.queuewise.app.ui.components.ServiceCard
+import com.queuewise.app.ui.viewmodel.HomeViewModel
 
 /**
  * Screen 1: Home Screen.
@@ -43,8 +47,10 @@ fun HomeScreen(
     selectedService: QueueService,
     onSelectService: (QueueService) -> Unit,
     onOpenStudent: (QueueService) -> Unit,
-    onOpenStaff: (QueueService) -> Unit
+    onOpenStaff: (QueueService) -> Unit,
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
+    val summaries by viewModel.summaries.collectAsStateWithLifecycle()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
@@ -74,6 +80,7 @@ fun HomeScreen(
                     ServiceCard(
                         service = service,
                         isSelected = service == selectedService,
+                        queueSummaryText = summaries[service]?.statusLine(),
                         onClick = { onSelectService(service) }
                     )
                 }

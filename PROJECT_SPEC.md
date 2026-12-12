@@ -64,9 +64,9 @@ Beginner-friendly MVVM:
 - **Milestone 2 — Student Workflow:** Implemented `QueueModels.kt` (`TokenStatus`, `QueueToken`, `QueueSession`, `QueueCalculator`), `QueueRepository.kt` (`InMemoryQueueRepository`), `StudentViewModel.kt`, and full `StudentTokenScreen.kt` (service selector chips, sequential token generation, large token card, currently serving display, dynamic non-negative waiting position, status badge, token switch strip, and empty queue state).
 - **Milestone 3 — Staff Workflow:** Added `callNext` and `completeCurrentToken` with empty-queue and forward-transition guards in `QueueRepository.kt`, implemented `StaffViewModel.kt`, refactored shared `ServiceSelectorRow` into `QueueWiseComponents.kt`, built `StaffQueueScreen.kt`, and connected `QueueWiseNavGraph.kt`.
 - **Milestone 4 — Local Database:** Configured Room (`2.7.1`) + KSP (`2.3.6`), created `QueueEntities.kt`, `QueueDao.kt`, `QueueWiseDatabase.kt`, `RoomQueueRepository.kt`, and `QueueWiseApplication.kt`, and wired `QueueRepositoryProvider.initialize(this)` at startup so queues persist locally across restarts.
+- **Milestone 5 — Integration:** Added `HomeViewModel.kt` so `HomeScreen` displays live per-service queue summaries (`ServiceCard`), expanded `RoomQueuePersistenceTest.kt` to cover all 3 services across SQLite close/reopen, and added end-to-end `QueueIntegrationTest.kt` verifying Student/Staff/Home synchronization, empty-queue & invalid-operation guards, and service isolation across simulated restarts.
 
 ## 11. Pending Tasks
-- **Milestone 5:** Student/Staff workflow integration and edge-case validation.
 - **Milestone 6:** Functional testing, UI polish, and `TESTING.md` / `BUG_LOG.md`.
 - **Milestone 7:** `README.md`, `AI_USAGE.md`, demo script, and Viva Q&A.
 

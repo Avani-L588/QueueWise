@@ -58,4 +58,37 @@ class RoomQueuePersistenceTest {
         assertEquals(1, session.currentServingToken)
         assertEquals(3, c3.tokenNumber)
     }
+
+    @Test
+    fun allThreeServicesPersistIndependentlyAcrossDatabaseReopen() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val repo1 = RoomQueueRepository(database)
+
+        repo1.generateToken(QueueService.CANTEEN)
+        repo1.generateToken(QueueService.CANTEEN)
+        repo1.generateToken(QueueService.LABORATORY)
+        repo1.generateToken(QueueService.COLLEGE_OFFICE)
+        repo1.generateToken(QueueService.COLLEGE_OFFICE)
+        repo1.generateToken(QueueService.COLLEGE_OFFICE)
+
+        // Advance Canteen once and College Office twice; leave Laboratory waiting
+        repo1.callNext(QueueService.CANTEEN)
+        repo1.callNext(QueueService.COLLEGE_OFFICE)
+        repo1.callNext(QueueService.COLLEGE_OFFICE)
+        database.close()
+
+        database = Room.databaseBuilder(context, QueueWiseDatabase::class.java, dbName).build()
+        val repo2 = RoomQueueRepository(database)
+
+        val canteen = repo2.observeTokensForService(QueueService.CANTEEN.id).first()
+        val lab = repo2.observeTokensForService(QueueService.LABORATORY.id).first()
+        val office = repo2.observeTokensForService(QueueService.COLLEGE_OFFICE.id).first()
+
+        assertEquals(listOf(TokenStatus.NOW_SERVING, TokenStatus.WAITING), canteen.map { it.status })
+        assertEquals(listOf(TokenStatus.WAITING), lab.map { it.status })
+        assertEquals(
+            listOf(TokenStatus.COMPLETED, TokenStatus.NOW_SERVING, TokenStatus.WAITING),
+            office.map { it.status }
+        )
+    }
 }

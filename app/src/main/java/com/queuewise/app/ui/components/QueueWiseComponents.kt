@@ -79,7 +79,8 @@ fun ServiceCard(
     service: QueueService,
     isSelected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    queueSummaryText: String? = null
 ) {
     val borderColor = if (isSelected) {
         MaterialTheme.colorScheme.primary
@@ -144,6 +145,17 @@ fun ServiceCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (queueSummaryText != null) {
+                    Text(
+                        text = queueSummaryText,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.secondary
+                        }
+                    )
+                }
             }
 
             Icon(
