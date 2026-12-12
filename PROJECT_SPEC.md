@@ -66,10 +66,10 @@ Beginner-friendly MVVM:
 - **Milestone 4 — Local Database:** Configured Room (`2.7.1`) + KSP (`2.3.6`), created `QueueEntities.kt`, `QueueDao.kt`, `QueueWiseDatabase.kt`, `RoomQueueRepository.kt`, and `QueueWiseApplication.kt`, and wired `QueueRepositoryProvider.initialize(this)` at startup so queues persist locally across restarts.
 - **Milestone 5 — Integration:** Added `HomeViewModel.kt` so `HomeScreen` displays live per-service queue summaries (`ServiceCard`), expanded `RoomQueuePersistenceTest.kt` to cover all 3 services across SQLite close/reopen, and added end-to-end `QueueIntegrationTest.kt` verifying Student/Staff/Home synchronization, empty-queue & invalid-operation guards, and service isolation across simulated restarts.
 - **Milestone 6 — Testing & UI Polish:** Extracted `ScreenSectionHeader`, added `widthIn(max = 640.dp)` responsive centering across all 3 screens, tightened `StaffSummaryRow` overflow handling, added `HomeViewModelTest.kt`, ran `lintDebug` (0 errors) + 22/22 unit tests, and created `TESTING.md` and `BUG_LOG.md`.
+- **Milestone 7 — Final Preparation:** Created `README.md`, `AI_USAGE.md`, and `VIVA_AND_DEMO.md` (12-step demonstration flow and 15 beginner-friendly Viva Q&As).
 
 ## 11. Pending Tasks
-- **Milestone 7:** `README.md`, `AI_USAGE.md`, demonstration plan, and beginner-friendly Viva Q&A.
-- **On-Device Execution:** Run `connectedDebugAndroidTest` and manual UI walkthrough once an Android phone or emulator is connected.
+- **On-Device Execution & Screenshots:** Connect a physical Android phone (or create an emulator AVD) to run `connectedDebugAndroidTest`, install `app-debug.apk`, perform the 12-step live walkthrough, and capture genuine screenshots.
 
 ## 12. Known Limitations
 - **Local Demo Mode:** Single-device offline demonstration only; no multi-phone real-time synchronization.
