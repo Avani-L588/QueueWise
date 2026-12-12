@@ -71,4 +71,21 @@ class QueueCalculatorTest {
         assertFalse(TokenStatus.COMPLETED.canTransitionTo(TokenStatus.WAITING))
         assertFalse(TokenStatus.COMPLETED.canTransitionTo(TokenStatus.NOW_SERVING))
     }
+
+    @Test
+    fun `college office waiting positions update dynamically when earlier token is serving or completed`() {
+        val o1Serving = token(id = 1, serviceId = QueueService.COLLEGE_OFFICE.id, number = 1, status = TokenStatus.NOW_SERVING)
+        val o2Waiting = token(id = 2, serviceId = QueueService.COLLEGE_OFFICE.id, number = 2, status = TokenStatus.WAITING)
+        val o3Waiting = token(id = 3, serviceId = QueueService.COLLEGE_OFFICE.id, number = 3, status = TokenStatus.WAITING)
+        val canteenWaiting = token(id = 4, serviceId = QueueService.CANTEEN.id, number = 1, status = TokenStatus.WAITING)
+
+        val allTokens = listOf(o1Serving, o2Waiting, o3Waiting, canteenWaiting)
+
+        assertEquals(0, QueueCalculator.calculateWaitingPosition(o1Serving, allTokens))
+        assertEquals(1, QueueCalculator.calculateWaitingPosition(o2Waiting, allTokens))
+        assertEquals(0, QueueCalculator.calculateTokensAhead(o2Waiting, allTokens))
+        assertEquals(2, QueueCalculator.calculateWaitingPosition(o3Waiting, allTokens))
+        assertEquals(1, QueueCalculator.calculateTokensAhead(o3Waiting, allTokens))
+        assertEquals(o1Serving, QueueCalculator.findCurrentServingToken(QueueService.COLLEGE_OFFICE.id, allTokens))
+    }
 }
