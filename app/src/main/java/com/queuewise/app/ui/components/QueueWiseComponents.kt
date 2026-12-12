@@ -65,7 +65,8 @@ fun LocalDemoModeBadge(modifier: Modifier = Modifier) {
             Text(
                 text = "Local Demo Mode",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                maxLines = 1
             )
         }
     }
@@ -300,6 +301,29 @@ fun ServiceSelectorRow(
                 }
             )
         }
+    }
+}
+
+/**
+ * Shared header row preventing title and Local Demo Mode badge from colliding on narrow screens.
+ */
+@Composable
+fun ScreenSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f)
+        )
+        LocalDemoModeBadge()
     }
 }
 

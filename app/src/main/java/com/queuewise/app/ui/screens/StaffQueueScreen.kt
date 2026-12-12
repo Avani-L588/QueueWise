@@ -2,6 +2,7 @@ package com.queuewise.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -46,7 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.queuewise.app.model.QueueService
 import com.queuewise.app.model.QueueToken
-import com.queuewise.app.ui.components.LocalDemoModeBadge
+import com.queuewise.app.ui.components.ScreenSectionHeader
 import com.queuewise.app.ui.components.ServiceSelectorRow
 import com.queuewise.app.ui.components.TokenStatusBadge
 import com.queuewise.app.ui.viewmodel.StaffQueueUiState
@@ -99,26 +101,21 @@ fun StaffQueueScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 640.dp)
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = "${uiState.selectedService.displayName} Counter",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                LocalDemoModeBadge()
-            }
+                ScreenSectionHeader(title = "${uiState.selectedService.displayName} Counter")
 
             ServiceSelectorRow(
                 selectedService = uiState.selectedService,
@@ -141,6 +138,7 @@ fun StaffQueueScreen(
                 waitingTokens = uiState.waitingTokens,
                 completedCount = uiState.completedCount
             )
+        }
         }
     }
 }
@@ -173,7 +171,10 @@ private fun StaffSummaryRow(uiState: StaffQueueUiState) {
                 )
                 Text(
                     text = currentText,
-                    style = MaterialTheme.typography.displayMedium,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
                     color = MaterialTheme.colorScheme.secondary
                 )
                 Text(
@@ -201,7 +202,10 @@ private fun StaffSummaryRow(uiState: StaffQueueUiState) {
                 )
                 Text(
                     text = nextText,
-                    style = MaterialTheme.typography.displayMedium,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(

@@ -3,6 +3,7 @@ package com.queuewise.app.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -48,7 +50,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.queuewise.app.model.QueueService
 import com.queuewise.app.model.QueueToken
 import com.queuewise.app.model.TokenStatus
-import com.queuewise.app.ui.components.LocalDemoModeBadge
+import com.queuewise.app.ui.components.ScreenSectionHeader
 import com.queuewise.app.ui.components.ServiceSelectorRow
 import com.queuewise.app.ui.components.TokenStatusBadge
 import com.queuewise.app.ui.viewmodel.StudentQueueUiState
@@ -101,26 +103,21 @@ fun StudentTokenScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 640.dp)
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = uiState.selectedService.displayName,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                LocalDemoModeBadge()
-            }
+                ScreenSectionHeader(title = uiState.selectedService.displayName)
 
             ServiceSelectorRow(
                 selectedService = uiState.selectedService,
@@ -179,6 +176,7 @@ fun StudentTokenScreen(
                     onSelectToken = { viewModel.trackToken(it) }
                 )
             }
+        }
         }
     }
 }
