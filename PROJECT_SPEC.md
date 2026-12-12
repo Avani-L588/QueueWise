@@ -62,9 +62,9 @@ Beginner-friendly MVVM:
 - **Milestone 0 — Environment & Project Inspection:** Completed and approved.
 - **Milestone 1 — Project Foundation:** Scaffolded Gradle/Android project (`com.queuewise.app`), created Material 3 blue/teal light theme, reusable UI components, `HomeScreen`, initial `StudentTokenScreen` & `StaffQueueScreen` destinations, and `QueueWiseNavGraph`.
 - **Milestone 2 — Student Workflow:** Implemented `QueueModels.kt` (`TokenStatus`, `QueueToken`, `QueueSession`, `QueueCalculator`), `QueueRepository.kt` (`InMemoryQueueRepository`), `StudentViewModel.kt`, and full `StudentTokenScreen.kt` (service selector chips, sequential token generation, large token card, currently serving display, dynamic non-negative waiting position, status badge, token switch strip, and empty queue state).
+- **Milestone 3 — Staff Workflow:** Added `callNext` and `completeCurrentToken` with empty-queue and forward-transition guards in `QueueRepository.kt`, implemented `StaffViewModel.kt`, refactored shared `ServiceSelectorRow` into `QueueWiseComponents.kt`, built `StaffQueueScreen.kt`, and connected `QueueWiseNavGraph.kt`.
 
 ## 11. Pending Tasks
-- **Milestone 3:** Staff queue management, Call Next, Complete Token, empty queue guard.
 - **Milestone 4:** Room Database entities, DAOs, repository, and ViewModel persistence wiring.
 - **Milestone 5:** Student/Staff workflow integration and edge-case validation.
 - **Milestone 6:** Functional testing, UI polish, and `TESTING.md` / `BUG_LOG.md`.

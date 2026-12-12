@@ -49,6 +49,7 @@ import com.queuewise.app.model.QueueService
 import com.queuewise.app.model.QueueToken
 import com.queuewise.app.model.TokenStatus
 import com.queuewise.app.ui.components.LocalDemoModeBadge
+import com.queuewise.app.ui.components.ServiceSelectorRow
 import com.queuewise.app.ui.components.TokenStatusBadge
 import com.queuewise.app.ui.viewmodel.StudentQueueUiState
 import com.queuewise.app.ui.viewmodel.StudentViewModel
@@ -178,34 +179,6 @@ fun StudentTokenScreen(
                     onSelectToken = { viewModel.trackToken(it) }
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun ServiceSelectorRow(
-    selectedService: QueueService,
-    onSelectService: (QueueService) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        QueueService.entries.forEach { service ->
-            FilterChip(
-                selected = service == selectedService,
-                onClick = { onSelectService(service) },
-                label = { Text(service.displayName) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = service.icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            )
         }
     }
 }

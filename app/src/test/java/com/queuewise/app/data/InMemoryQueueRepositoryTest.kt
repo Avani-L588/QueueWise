@@ -59,4 +59,43 @@ class InMemoryQueueRepositoryTest {
         assertEquals(listOf(1), canteenTokens.map { it.tokenNumber })
         assertEquals(emptyList<Int>(), labTokens.map { it.tokenNumber })
     }
+
+    @Test
+    fun `callNext advances only selected service without skipping tokens and guards empty queue`() = runBlocking {
+        val repository = InMemoryQueueRepository()
+
+        assertEquals(CallNextResult.QueueEmpty, repository.callNext(QueueService.CANTEEN))
+        assertEquals(CompleteTokenResult.NoServingToken, repository.completeCurrentToken(QueueService.CANTEEN))
+
+        val c1 = repository.generateToken(QueueService.CANTEEN)
+        val c2 = repository.generateToken(QueueService.CANTEEN)
+        val l1 = repository.generateToken(QueueService.LABORATORY)
+
+        val firstAdvance = repository.callNext(QueueService.CANTEEN) as CallNextResult.Advanced
+        assertEquals(null, firstAdvance.completedToken)
+        assertEquals(c1.tokenId, firstAdvance.nowServingToken.tokenId)
+        assertEquals(TokenStatus.NOW_SERVING, firstAdvance.nowServingToken.status)
+
+        // Laboratory must remain untouched while Canteen advances
+        val labAfterCanteenCall = repository.observeTokensForService(QueueService.LABORATORY.id).first()
+        assertEquals(listOf(TokenStatus.WAITING), labAfterCanteenCall.map { it.status })
+        assertEquals(l1.tokenId, labAfterCanteenCall.first().tokenId)
+
+        val secondAdvance = repository.callNext(QueueService.CANTEEN) as CallNextResult.Advanced
+        assertEquals(c1.tokenId, secondAdvance.completedToken?.tokenId)
+        assertEquals(TokenStatus.COMPLETED, secondAdvance.completedToken?.status)
+        assertEquals(c2.tokenId, secondAdvance.nowServingToken.tokenId)
+        assertEquals(TokenStatus.NOW_SERVING, secondAdvance.nowServingToken.status)
+
+        // Waiting queue is now empty so callNext must not advance again
+        assertEquals(CallNextResult.QueueEmpty, repository.callNext(QueueService.CANTEEN))
+
+        // Completing current token moves c2 -> COMPLETED and clears currentServingToken
+        val completed = repository.completeCurrentToken(QueueService.CANTEEN) as CompleteTokenResult.Completed
+        assertEquals(c2.tokenId, completed.token.tokenId)
+        assertEquals(TokenStatus.COMPLETED, completed.token.status)
+
+        val canteenSession = repository.observeSessionForService(QueueService.CANTEEN.id).first()
+        assertEquals(null, canteenSession.currentServingToken)
+    }
 }

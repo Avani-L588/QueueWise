@@ -11,6 +11,26 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
+ * Result of a staff "Call Next" action so the UI can show accurate feedback.
+ */
+sealed class CallNextResult {
+    data class Advanced(
+        val completedToken: QueueToken?,
+        val nowServingToken: QueueToken
+    ) : CallNextResult()
+
+    data object QueueEmpty : CallNextResult()
+}
+
+/**
+ * Result of a staff "Complete Current Token" action.
+ */
+sealed class CompleteTokenResult {
+    data class Completed(val token: QueueToken) : CompleteTokenResult()
+    data object NoServingToken : CompleteTokenResult()
+}
+
+/**
  * Contract for queue operations.
  * In Milestones 2-3 this is backed by an in-memory store; in Milestone 4
  * it will be backed by Room Database without changing ViewModels or UI.
@@ -19,6 +39,8 @@ interface QueueRepository {
     fun observeTokensForService(serviceId: String): Flow<List<QueueToken>>
     fun observeSessionForService(serviceId: String): Flow<QueueSession>
     suspend fun generateToken(service: QueueService): QueueToken
+    suspend fun callNext(service: QueueService): CallNextResult
+    suspend fun completeCurrentToken(service: QueueService): CompleteTokenResult
 }
 
 /**
@@ -85,6 +107,84 @@ class InMemoryQueueRepository : QueueRepository {
             tokensFlow.value = tokensFlow.value + newToken
             sessionsFlow.value = currentSessions
             newToken
+        }
+    }
+
+    override suspend fun callNext(service: QueueService): CallNextResult {
+        return mutex.withLock {
+            val allTokens = tokensFlow.value
+            val nextWaiting = allTokens
+                .filter { it.serviceId == service.id && it.status == TokenStatus.WAITING }
+                .minByOrNull { it.tokenNumber }
+                ?: return@withLock CallNextResult.QueueEmpty
+
+            val currentServing = allTokens.firstOrNull {
+                it.serviceId == service.id && it.status == TokenStatus.NOW_SERVING
+            }
+
+            // Enforce forward-only transitions before updating tokens
+            if (!nextWaiting.status.canTransitionTo(TokenStatus.NOW_SERVING)) {
+                return@withLock CallNextResult.QueueEmpty
+            }
+            if (currentServing != null && !currentServing.status.canTransitionTo(TokenStatus.COMPLETED)) {
+                return@withLock CallNextResult.QueueEmpty
+            }
+
+            val completedToken = currentServing?.copy(status = TokenStatus.COMPLETED)
+            val promotedToken = nextWaiting.copy(status = TokenStatus.NOW_SERVING)
+
+            tokensFlow.value = allTokens.map { token ->
+                when (token.tokenId) {
+                    completedToken?.tokenId -> completedToken
+                    promotedToken.tokenId -> promotedToken
+                    else -> token
+                }
+            }
+
+            val currentSessions = sessionsFlow.value.toMutableMap()
+            val session = currentSessions[service.id] ?: QueueSession(
+                serviceId = service.id,
+                currentServingToken = null,
+                nextTokenNumber = 1
+            )
+            currentSessions[service.id] = session.copy(
+                currentServingToken = promotedToken.tokenNumber
+            )
+            sessionsFlow.value = currentSessions
+
+            CallNextResult.Advanced(
+                completedToken = completedToken,
+                nowServingToken = promotedToken
+            )
+        }
+    }
+
+    override suspend fun completeCurrentToken(service: QueueService): CompleteTokenResult {
+        return mutex.withLock {
+            val allTokens = tokensFlow.value
+            val currentServing = allTokens.firstOrNull {
+                it.serviceId == service.id && it.status == TokenStatus.NOW_SERVING
+            } ?: return@withLock CompleteTokenResult.NoServingToken
+
+            if (!currentServing.status.canTransitionTo(TokenStatus.COMPLETED)) {
+                return@withLock CompleteTokenResult.NoServingToken
+            }
+
+            val completedToken = currentServing.copy(status = TokenStatus.COMPLETED)
+            tokensFlow.value = allTokens.map { token ->
+                if (token.tokenId == completedToken.tokenId) completedToken else token
+            }
+
+            val currentSessions = sessionsFlow.value.toMutableMap()
+            val session = currentSessions[service.id] ?: QueueSession(
+                serviceId = service.id,
+                currentServingToken = null,
+                nextTokenNumber = 1
+            )
+            currentSessions[service.id] = session.copy(currentServingToken = null)
+            sessionsFlow.value = currentSessions
+
+            CompleteTokenResult.Completed(completedToken)
         }
     }
 }
