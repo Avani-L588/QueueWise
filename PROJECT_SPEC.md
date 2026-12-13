@@ -73,7 +73,7 @@ Beginner-friendly MVVM:
 
 ## 12. Known Limitations
 - **Local Demo Mode:** Single-device offline demonstration only; no multi-phone real-time synchronization.
-- No AVD/emulator system image is currently installed in the local Android SDK (`C:\Users\win11\AppData\Local\Android\Sdk`).
+- No AVD/emulator system image is currently installed in the local Android SDK (`<ANDROID_SDK_DIR>`).
 
 ## 13. Important Development Decisions
 - Used AGP `9.1.0` with Gradle `9.3.1` and AGP's built-in Kotlin support plus `org.jetbrains.kotlin.plugin.compose` (`2.2.10`) to match the locally installed Android Studio 2026.2.3 environment.

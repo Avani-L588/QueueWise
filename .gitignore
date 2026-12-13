@@ -13,18 +13,45 @@ gen/
 out/
 release/
 
-# Gradle files
+# Gradle & Kotlin caches
 .gradle/
+.kotlin/
 build/
 **/build/
 
 # Local configuration file (sdk path, etc)
 local.properties
 
+# Android signing & credentials
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Private configuration & secrets
+.env
+.env.*
+credentials.json
+secrets.properties
+service-account*.json
+
 # Android Studio / IntelliJ
 *.iml
 .idea/
-.DS_Store
 captures/
-.externalNativeBuild
+.externalNativeBuild/
 .cxx/
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE & temporary files
+*.log
+*.tmp
+*.swp
+*~
+
+# Local workshop prompt (excluded from repository tracking)
+QueueWise Android Master Prompt (1).md
